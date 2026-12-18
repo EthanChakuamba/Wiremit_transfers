@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: wire
+      POSTGRES_PASSWORD: wire
+      POSTGRES_DB: wire
+    ports:
+      - "5432:5432"
+    volumes:
+      - wire_pg:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/sample_data.sql:/docker-entrypoint-initdb.d/02-sample_data.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wire -d wire"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://wire:wire@db:5432/wire
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  wire_pg:
