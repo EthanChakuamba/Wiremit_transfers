@@ -1,0 +1,15 @@
+---
+description: Conventions for the WIRE transfer service
+alwaysApply: true
+---
+
+# WIRE project
+
+This repo is a small wire-transfer service: FastAPI in `app/`, Postgres DDL and reports in `db/`, pytest in `tests/`.
+
+- Fee math lives only in `app/fees.py`. Routes call `calculate_fee`; they do not reimplement the schedule. Amounts and fees are USD. Domestic is 5.00 + 0.5% when the customer and recipient country codes match; otherwise 15.00 + 1.5%. Round the percentage portion half up to cents.
+- Schema changes go in `db/schema.sql` and `app/models.py` together. A transfer must reference a recipient that belongs to the same customer (`fk_transfers_recipient_customer`).
+- Reports (a), (b), and (c) live in `db/queries.sql` as `-- query: customers`, `-- query: recipients`, and `-- query: fees`. The API reads that file. Do not copy the SQL into the routes.
+- Seed data stays at 3 customers, 4 recipients, and 10 transfers, and the stored fees must match `calculate_fee`.
+- `tests/test_fees.py` stays database-free. `tests/test_api.py` uses `DATABASE_URL` and Postgres.
+- Do not add a new framework, migration tool, or currency when changing a single endpoint. Keep the layout in the README.
