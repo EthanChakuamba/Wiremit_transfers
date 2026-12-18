@@ -1,0 +1,5 @@
+# Local only: Postgres 15 and 17 already listen on 5432 and 5433.
+services:
+  db:
+    ports: !override
+      - "5434:5432"
